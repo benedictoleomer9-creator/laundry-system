@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dapitan Laundry | Premium Laundry &amp; Real-Time Tracking</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/customer.css">
+</head>
+
+<body class="customer-body">
+  <header class="cust-header">
+    <div class="cust-header-inner">
+      <a href="#top" class="cust-brand">
+        <img src="images/logo.png" alt="Dapitan Laundry Logo">
+        <span>Dapitan Laundry</span>
+      </a>
+
+      <button type="button" id="mobileMenuBtn" class="menu-toggle" aria-expanded="false" aria-controls="mainNav"
+        aria-label="Toggle navigation menu">
+        ☰
+      </button>
+
+      <nav id="mainNav" class="cust-nav" aria-label="Primary Navigation">
+        <a href="#trackBox" data-view="track">Track Order</a>
+        <a href="#howItWorks" data-view="services" data-target="howItWorks">How It Works</a>
+        <a href="#servicesSection" data-view="services" data-target="servicesSection">Services</a>
+        <a href="login.html" class="staff-link">Staff Sign In &rarr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero-stage">
+      <!-- Animated floating bubbles -->
+      <div class="bubbles" aria-hidden="true">
+        <span class="bubble"></span>
+        <span class="bubble"></span>
+        <span class="bubble"></span>
+        <span class="bubble"></span>
+        <span class="bubble"></span>
+        <span class="bubble"></span>
+      </div>
+
+      <div id="heroContainer" class="hero-container single-col">
+        <!-- Left Column: Hero Copy -->
+        <div class="hero-copy">
+          <div class="trust-pill">
+            <span class="trust-pill-dot"></span>
+            <span>Trusted Premium Laundry</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span class="line-white">Premium Laundry</span>
+            <span class="line-sky">Clean, Neat &amp; On Time</span>
+          </h1>
+
+          <p class="hero-desc">
+            Enjoy professional laundry services with the highest hygiene standards. We wash, dry, fold, and return your
+            clothes on time.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" id="heroTrackBtn" class="btn-primary-hero" data-view="track">
+              <span aria-hidden="true">🧺</span>
+              <span>Track Your Order</span>
+            </button>
+            <a href="#servicesSection" id="heroServicesBtn" class="btn-glass-hero" data-view="services" data-target="servicesSection">View Services</a>
+          </div>
+
+          <div class="hero-checks">
+            <span>✓ Free Pick-up &amp; Delivery</span>
+            <span>✓ On Time</span>
+            <span>✓ Real-Time Tracking</span>
+            <span>✓ 100% Guarantee</span>
+          </div>
+        </div>
+
+        <!-- Right Column: Floating Track Your Laundry Card (Hidden until Track Order is clicked) -->
+        <div id="trackBox" class="track-card-wrap" hidden>
+          <div class="track-card">
+            <div class="track-card-head">
+              <div class="track-head-left">
+                <div class="track-pin-box" aria-hidden="true">📍</div>
+                <div>
+                  <h2>Track Your Laundry</h2>
+                  <p>Enter order code to check current status</p>
+                </div>
+              </div>
+              <div class="live-badge" title="Real-time status updates">
+                <span class="live-badge-dot"></span>
+                <span>LIVE</span>
+              </div>
+            </div>
+
+            <div class="track-card-body">
+              <form id="f" class="track-input-row">
+                <div class="track-input-wrap">
+                  <span class="track-input-icon" aria-hidden="true">🔍</span>
+                  <input id="code" placeholder="DPT-XXXXXX" aria-label="Tracking code" autocomplete="off"
+                    autocapitalize="characters" required>
+                </div>
+                <button type="submit" id="trackBtn" class="track-submit-btn">🔍 Track</button>
+              </form>
+              <p class="track-err" id="err" role="alert"></p>
+              <p class="track-hint">Enter the tracking code printed on your claim slip. Updates automatically every 8
+                seconds.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Tracking Ticket Result -->
+    <section id="out" class="ticket-section" aria-live="polite"></section>
+
+    <!-- How It Works Section (Hidden until View Services is clicked) -->
+    <section id="howItWorks" class="content-section" hidden>
+      <div class="section-heading">
+        <h2>How It Works</h2>
+        <p>Simple, transparent care from drop-off to pickup.</p>
+      </div>
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-num">1</div>
+          <h3>Drop Off &amp; Weigh</h3>
+          <p>Bring your laundry to our Dapitan counter. We weigh it accurately and issue your unique claim slip code.
+          </p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-num">2</div>
+          <h3>Wash, Dry &amp; Fold</h3>
+          <p>Your clothes are sorted, washed with premium detergent, dried, and neatly folded with care.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-num">3</div>
+          <h3>Track Live &amp; Claim</h3>
+          <p>Check your progress anytime using your tracking code, then pick up fresh laundry right on schedule.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Services & Rates Section (Hidden until View Services is clicked) -->
+    <section id="servicesSection" class="content-section" hidden>
+      <div class="section-heading">
+        <h2>Our Laundry Services &amp; Rates</h2>
+        <p>Transparent per-kilogram pricing with guaranteed care.</p>
+      </div>
+      <div id="servicesGrid" class="services-grid"></div>
+    </section>
+  </main>
+
+  <footer class="cust-foot">
+    <div class="foot-inner">
+      <div>
+        <strong>Dapitan Laundry Shop</strong><br>
+        <span>Dapitan City, Zamboanga del Norte &middot; &copy; 2026 All Rights Reserved</span>
+      </div>
+      <nav class="foot-links" aria-label="Footer Navigation">
+        <a href="#trackBox" data-view="track">Track Order</a>
+        <a href="#howItWorks" data-view="services" data-target="howItWorks">How It Works</a>
+        <a href="#servicesSection" data-view="services" data-target="servicesSection">Services</a>
+        <a href="login.html">Staff Portal</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/track.js"></script>
+</body>
+
+</html>

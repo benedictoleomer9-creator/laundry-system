@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Staff Dashboard | Laundry Management - Dapitan City</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <header class="top no-print">
+    <div class="brand">
+      <img src="images/logo.png" alt="Logo" class="logo">
+      <b>Laundry Management · Dapitan City</b>
+    </div>
+    <button type="button" id="adminMenuBtn" class="admin-menu-toggle" aria-expanded="false" aria-controls="adminNav"
+      aria-label="Toggle menu">☰</button>
+    <div id="adminNav" class="user-nav">
+      <span id="userBadge" class="user-badge" hidden>👷 Staff</span>
+      <a href="index.html" class="nav-link" target="_blank">Track Customer View &rarr;</a>
+      <button class="ghost" id="signOutBtn" hidden>Sign Out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Redirect to login if no token -->
+    <section id="noAccess" class="card login-card">
+      <div class="card-header">
+        <h2>Staff Access Required</h2>
+        <p>Please sign in through the login page to access the staff dashboard.</p>
+      </div>
+      <a href="login.html" style="display:inline-block; margin-top:1rem; padding:0.7rem 1.5rem; background:var(--brand); color:#fff; border-radius:8px; font-weight:700; text-decoration:none;">Go to Login &rarr;</a>
+    </section>
+
+    <!-- Main Staff Dashboard -->
+    <section id="app" hidden>
+      <div class="dashboard-layout">
+        <!-- Vertical Sidebar Navigation (Staff Version) -->
+        <aside class="admin-sidebar no-print" id="adminSidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-brand-badge">
+              <span class="sidebar-badge-dot" style="background: var(--ok);"></span>
+              <span>STAFF PANEL</span>
+            </div>
+            <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn"
+              aria-label="Close sidebar">&times;</button>
+          </div>
+
+          <div class="sidebar-menu-title">STAFF MODULES</div>
+
+          <nav class="sidebar-nav" aria-label="Staff Modules">
+            <button type="button" class="sidebar-btn tab-btn active" data-tab="ordersTab">
+              <span class="sidebar-icon"></span>
+              <span class="sidebar-text">Orders</span>
+              <span class="sidebar-active-indicator" aria-hidden="true">&rsaquo;</span>
+            </button>
+            <button type="button" class="sidebar-btn tab-btn" data-tab="paymentsTab">
+              <span class="sidebar-icon"></span>
+              <span class="sidebar-text">Payments</span>
+              <span class="sidebar-active-indicator" aria-hidden="true">&rsaquo;</span>
+            </button>
+            <button type="button" class="sidebar-btn tab-btn" data-tab="inventoryTab">
+              <span class="sidebar-icon"></span>
+              <span class="sidebar-text">Inventory</span>
+              <span class="sidebar-active-indicator" aria-hidden="true">&rsaquo;</span>
+            </button>
+            <button type="button" class="sidebar-btn tab-btn" data-tab="expensesTab">
+              <span class="sidebar-icon"></span>
+              <span class="sidebar-text">Expenses</span>
+              <span class="sidebar-active-indicator" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-footer">
+            <div class="sidebar-status-box">
+              <span class="status-pulse-dot"></span>
+              <span>Live POS System</span>
+            </div>
+            <a href="index.html" class="sidebar-link-btn" target="_blank">
+              <span>Customer View</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- Sidebar Backdrop for Mobile Screens -->
+        <div class="sidebar-backdrop no-print" id="sidebarBackdrop"></div>
+
+        <!-- Main Dashboard Content Area -->
+        <div class="dashboard-main">
+          <!-- Mobile Sidebar Toggle Bar -->
+          <div class="mobile-nav-bar no-print">
+            <button type="button" id="sidebarOpenBtn" class="mobile-sidebar-toggle" aria-label="Open sidebar modules">
+              <span class="toggle-icon">☰</span>
+              <span class="toggle-label">Module:</span>
+              <strong id="activeModuleLabel">Orders</strong>
+            </button>
+            <span class="mobile-live-pill"><span class="dot"></span> Live</span>
+          </div>
+
+          <!-- Stats Dashboard Cards -->
+          <div class="stats-grid no-print">
+            <div class="stat-card">
+              <span class="stat-label">Total Orders</span>
+              <span class="stat-value" id="statTotal">0</span>
+            </div>
+            <div class="stat-card stat-active">
+              <span class="stat-label">In Progress</span>
+              <span class="stat-value" id="statActive">0</span>
+            </div>
+            <div class="stat-card stat-ready">
+              <span class="stat-label">Ready for Pickup</span>
+              <span class="stat-value" id="statReady">0</span>
+            </div>
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- TAB 1: ORDERS (same as admin)                                     -->
+          <!-- ================================================================ -->
+          <div id="ordersTab" class="tab-panel">
+            <div class="grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>New Order</h2>
+                  <p>Accept laundry and generate unique claim slip.</p>
+                </div>
+                <form id="nf" class="form-col">
+                  <label for="n">Customer Name</label>
+                  <input id="n" placeholder="e.g. Maria Santos" required>
+                  <label for="ph">Phone Number</label>
+                  <input id="ph" placeholder="e.g. 09171234567" required>
+                  <label for="ad">Address (Optional)</label>
+                  <input id="ad" placeholder="e.g. Sunset Blvd, Dapitan City">
+                  <label for="sv">Service</label>
+                  <select id="sv" aria-label="Service" required></select>
+                  <label for="w">Weight (kg)</label>
+                  <input id="w" type="number" step="0.1" min="0.1" placeholder="e.g. 4.5" required>
+                  <div class="estimate-box">
+                    <span>Estimated Total:</span>
+                    <strong id="estTotal">₱0.00</strong>
+                  </div>
+                  <label class="checkbox-row">
+                    <input type="checkbox" id="paidNow">
+                    <span>Customer paid upfront upon drop-off</span>
+                  </label>
+                  <select id="newOrderPayMethod" aria-label="Payment Method" hidden>
+                    <option value="Cash">Cash</option>
+                    <option value="GCash">GCash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                  </select>
+                  <button type="submit" id="createOrderBtn">Create Order</button>
+                </form>
+                <div class="msg" id="nmsg" role="status"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header-row">
+                  <div>
+                    <h2>Order Management</h2>
+                    <p>Organized queue, status updates, and payment status.</p>
+                  </div>
+                </div>
+                <div class="filter-pills" id="orderQuickFilters">
+                  <button type="button" class="pill-btn active" data-qfilter="all">All Orders</button>
+                  <button type="button" class="pill-btn" data-qfilter="active">In Progress</button>
+                  <button type="button" class="pill-btn" data-qfilter="ready">Ready for Pickup</button>
+                  <button type="button" class="pill-btn" data-qfilter="completed">Completed</button>
+                  <button type="button" class="pill-btn" data-qfilter="unpaid">Unpaid</button>
+                </div>
+                <div class="search-bar">
+                  <input type="search" id="orderSearch" placeholder=" Search code, name, or phone...">
+                  <select id="statusFilter" aria-label="Filter by Status">
+                    <option value="">All Statuses</option>
+                    <option value="Received">Received</option>
+                    <option value="Washing">Washing</option>
+                    <option value="Drying">Drying</option>
+                    <option value="Folding">Folding</option>
+                    <option value="Ready for Pickup">Ready for Pickup</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tracking</th>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Total & Pay</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+                <p id="empty" class="msg-empty" hidden>No orders match the filter or database is empty.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- TAB 2: PAYMENTS                                                   -->
+          <!-- ================================================================ -->
+          <div id="paymentsTab" class="tab-panel" hidden>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">Gross Billed</span>
+                <span class="stat-value" id="payGross">₱0.00</span>
+              </div>
+              <div class="stat-card stat-ready">
+                <span class="stat-label">Total Collected</span>
+                <span class="stat-value" id="payCollected">₱0.00</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Unpaid Receivables</span>
+                <span class="stat-value" id="payUnpaid" style="color: var(--err);">₱0.00</span>
+              </div>
+              <div class="stat-card stat-active">
+                <span class="stat-label">Paid / Unpaid Orders</span>
+                <span class="stat-value" id="payCounts">0 / 0</span>
+              </div>
+            </div>
+
+            <div class="insights-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Pending &amp; Partial Payments</h2>
+                  <p>Orders awaiting payment collection.</p>
+                </div>
+                <div class="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Balance Due</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="unpaidRows"></tbody>
+                  </table>
+                </div>
+                <p id="unpaidEmpty" class="msg-empty" hidden>All active orders are fully paid! 🎉</p>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Recent Payment Transactions</h2>
+                  <p>Verified payment log across Cash, GCash, and Bank.</p>
+                </div>
+                <div class="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Amount</th>
+                        <th>Method</th>
+                        <th>Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paymentLogRows"></tbody>
+                  </table>
+                </div>
+                <p id="paymentLogEmpty" class="msg-empty" hidden>No payment transactions recorded yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- TAB 3: INVENTORY                                                  -->
+          <!-- ================================================================ -->
+          <div id="inventoryTab" class="tab-panel" hidden>
+            <div id="lowStockBanner" class="alert-banner" hidden></div>
+            <div class="grid">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Add Supply Item</h2>
+                  <p>Track detergents, fabric conditioners, bags, and hangers.</p>
+                </div>
+                <form id="invForm" class="form-col">
+                  <label for="invName">Item Name</label>
+                  <input id="invName" placeholder="e.g. Liquid Detergent" required>
+                  <label for="invCat">Category</label>
+                  <select id="invCat">
+                    <option value="Chemicals">Chemicals</option>
+                    <option value="Packaging">Packaging</option>
+                    <option value="Supplies">Supplies</option>
+                    <option value="Equipment">Equipment</option>
+                  </select>
+                  <label for="invQty">Initial Quantity</label>
+                  <input id="invQty" type="number" step="0.5" min="0" value="10" required>
+                  <label for="invUnit">Unit</label>
+                  <input id="invUnit" placeholder="e.g. liters, pcs, packs" value="pcs" required>
+                  <label for="invReorder">Low-Stock Alert Threshold</label>
+                  <input id="invReorder" type="number" step="0.5" min="0" value="5" required>
+                  <button type="submit">Add Item</button>
+                </form>
+                <div class="msg" id="invMsg"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h2>Current Stock Levels</h2>
+                  <p>Use quick +/- buttons to record usage or restocks.</p>
+                </div>
+                <div class="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Quick Adjust</th>
+                      </tr>
+                    </thead>
+                    <tbody id="invRows"></tbody>
+                  </table>
+                </div>
+                <p id="invEmpty" class="msg-empty" hidden>No inventory items yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- TAB 4: EXPENSES (Record Only - No History/Totals for Staff)       -->
+          <!-- ================================================================ -->
+          <div id="expensesTab" class="tab-panel" hidden>
+            <div class="grid" style="grid-template-columns: minmax(0, 480px);">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Record Expense</h2>
+                  <p>Log operational costs. The admin will review expense history and totals.</p>
+                </div>
+                <form id="expForm" class="form-col">
+                  <label for="expCat">Category</label>
+                  <select id="expCat" required>
+                    <option value="Detergent & Supplies">Detergent &amp; Supplies</option>
+                    <option value="Electricity & Water">Electricity &amp; Water</option>
+                    <option value="Rent">Shop Rent</option>
+                    <option value="Staff Salary">Staff Salary</option>
+                    <option value="Equipment Maintenance">Equipment Maintenance</option>
+                    <option value="Miscellaneous">Miscellaneous</option>
+                  </select>
+                  <label for="expDesc">Description</label>
+                  <input id="expDesc" placeholder="e.g. 20L Detergent refill" required>
+                  <label for="expAmt">Amount (₱)</label>
+                  <input id="expAmt" type="number" step="0.01" min="0.01" placeholder="e.g. 850.00" required>
+                  <label for="expDate">Date</label>
+                  <input id="expDate" type="date" required>
+                  <button type="submit">Add Expense</button>
+                </form>
+                <div class="msg" id="expMsg"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================================================================ -->
+          <!-- MODALS                                                           -->
+          <!-- ================================================================ -->
+
+          <!-- Record Payment Modal -->
+          <dialog id="paymentModal" class="modal">
+            <div class="modal-box">
+              <div class="modal-head">
+                <h3>Record Payment</h3>
+                <button class="ghost close-btn" id="closePayModalBtn">&times;</button>
+              </div>
+              <div class="modal-body">
+                <p id="payModalInfo" style="margin-top:0; color:var(--ink2);"></p>
+                <form id="payForm" class="form-col">
+                  <input type="hidden" id="payOrderId">
+                  <label for="payAmount">Amount (₱)</label>
+                  <input id="payAmount" type="number" step="0.01" min="0.01" required>
+                  <label for="payMethod">Payment Method</label>
+                  <select id="payMethod">
+                    <option value="Cash">Cash</option>
+                    <option value="GCash">GCash</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Card">Card</option>
+                  </select>
+                  <label for="payRef">Reference No. (Optional for Cash)</label>
+                  <input id="payRef" placeholder="e.g. GCash Ref #123456">
+                  <label for="payNotes">Notes (Optional)</label>
+                  <input id="payNotes" placeholder="e.g. Paid upon pickup">
+                  <button type="submit" style="margin-top:0.5rem;">Confirm Payment</button>
+                </form>
+                <p id="payModalMsg" class="msg"></p>
+              </div>
+            </div>
+          </dialog>
+
+          <!-- Printable Claim Slip Modal -->
+          <div id="receiptModal" class="receipt-overlay is-hidden" hidden style="display: none;">
+            <div class="receipt-card" id="printableReceipt">
+              <div style="display:flex; justify-content:flex-end;" class="no-print">
+                <button type="button" class="ghost" onclick="closeReceiptModal()"
+                  style="font-size:1.5rem; line-height:1; padding:0.2rem 0.5rem; border:none; cursor:pointer;"
+                  title="Close">&times;</button>
+              </div>
+              <div class="receipt-header">
+                <h3>DAPITAN LAUNDRY SHOP</h3>
+                <p>Dapitan City, Zamboanga del Norte</p>
+                <p>Official Claim Slip</p>
+              </div>
+              <hr class="receipt-hr">
+              <div class="receipt-field"><span>Tracking Code:</span> <strong id="recCode">DPT-000000</strong></div>
+              <div class="receipt-field"><span>Date:</span> <span id="recDate"></span></div>
+              <div class="receipt-field"><span>Customer:</span> <span id="recCustomer"></span></div>
+              <div class="receipt-field"><span>Phone:</span> <span id="recPhone"></span></div>
+              <div class="receipt-field"><span>Service:</span> <span id="recService"></span></div>
+              <div class="receipt-field"><span>Weight:</span> <span id="recWeight"></span></div>
+              <div class="receipt-field"><span>Price / kg:</span> <span id="recRate"></span></div>
+              <hr class="receipt-hr">
+              <div class="receipt-field receipt-total"><span>TOTAL DUE:</span> <strong id="recTotal">₱0.00</strong></div>
+              <hr class="receipt-hr">
+              <div class="receipt-footer">
+                <p>Track progress online at:</p>
+                <p id="recTrackUrl" class="receipt-url"></p>
+                <p><small>Present this slip upon claiming. Thank you!</small></p>
+              </div>
+              <div class="receipt-actions no-print">
+                <button onclick="window.print()">🖨️ Print Slip</button>
+                <button class="ghost" id="closeReceiptBtn" type="button" onclick="closeReceiptModal()">Close</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /.dashboard-main -->
+      </div><!-- /.dashboard-layout -->
+    </section>
+  </main>
+
+  <script src="js/staff.js"></script>
+</body>
+
+</html>
