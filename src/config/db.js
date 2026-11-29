@@ -9,15 +9,26 @@ types.setTypeParser(1114, (v) => v); // TIMESTAMP without time zone -> string
 
 const SCHEMA = process.env.DB_SCHEMA || 'laundry';
 
-const pool = new Pool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 5432),
-  database: process.env.DB_NAME || 'laundry_db',
-  user: process.env.DB_USER || 'postgres',
-  password: String(process.env.DB_PASS || ''),
-  options: `-c search_path=${SCHEMA},public`,
-  max: 10
-});
+const isRender = !!process.env.DATABASE_URL;
+
+const pool = new Pool(
+  isRender
+    ? {
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      options: `-c search_path=${SCHEMA},public`,
+      max: 10,
+    }
+    : {
+      host: process.env.DB_HOST || 'localhost',
+      port: Number(process.env.DB_PORT || 5432),
+      database: process.env.DB_NAME || 'laundry_db',
+      user: process.env.DB_USER || 'postgres',
+      password: String(process.env.DB_PASS || ''),
+      options: `-c search_path=${SCHEMA},public`,
+      max: 10,
+    }
+);
 
 pool.on('error', (err) => {
   console.error('[DB] Unexpected PostgreSQL error:', err.message);

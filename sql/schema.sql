@@ -8,27 +8,8 @@ CREATE SCHEMA IF NOT EXISTS laundry;
 SET search_path TO laundry;
 
 -- ------------------------------------------------------------------------------
--- 1. BASE TABLES & ALTERATIONS
+-- 1. BASE TABLES, ALTERATIONS & INDEXES
 -- ------------------------------------------------------------------------------
-
--- Ensure required columns and constraints exist if tables were created previously
-ALTER TABLE IF EXISTS orders ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP NULL;
-ALTER TABLE IF EXISTS orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(20) NOT NULL DEFAULT 'Unpaid';
-ALTER TABLE IF EXISTS orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(30) NOT NULL DEFAULT 'Cash';
-ALTER TABLE IF EXISTS orders ADD COLUMN IF NOT EXISTS amount_paid NUMERIC(10,2) NOT NULL DEFAULT 0;
-ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS full_name VARCHAR(120) DEFAULT 'Staff Member';
-ALTER TABLE IF EXISTS users ADD COLUMN IF NOT EXISTS role VARCHAR(30) NOT NULL DEFAULT 'admin';
-ALTER TABLE IF EXISTS customers ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE IF EXISTS services ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
-
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_constraint WHERE conname = 'services_name_unique'
-  ) THEN
-    ALTER TABLE services ADD CONSTRAINT services_name_unique UNIQUE (name);
-  END IF;
-END $$;
 
 -- Customers Table
 CREATE TABLE IF NOT EXISTS customers (
@@ -56,6 +37,9 @@ CREATE TABLE IF NOT EXISTS orders (
   weight_kg NUMERIC(6,2) NOT NULL CHECK (weight_kg > 0),
   total NUMERIC(10,2) NOT NULL CHECK (total >= 0),
   status VARCHAR(30) NOT NULL DEFAULT 'Received',
+  payment_status VARCHAR(20) NOT NULL DEFAULT 'Unpaid',
+  payment_method VARCHAR(30) NOT NULL DEFAULT 'Cash',
+  amount_paid NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (amount_paid >= 0),
   deleted_at TIMESTAMP NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -69,13 +53,15 @@ CREATE TABLE IF NOT EXISTS order_status_log (
   changed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Users / Staff Table
+-- Users / Staff & Admin Table
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   username VARCHAR(50) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   full_name VARCHAR(120) DEFAULT 'Staff Member',
+  email VARCHAR(150),
   role VARCHAR(30) NOT NULL DEFAULT 'admin',
+  is_verified BOOLEAN NOT NULL DEFAULT true,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -136,6 +122,39 @@ CREATE TABLE IF NOT EXISTS inventory_logs (
   actor VARCHAR(100) DEFAULT 'admin',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Idempotent column & constraint upgrades for existing databases
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMP NULL;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_status VARCHAR(20) NOT NULL DEFAULT 'Unpaid';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(30) NOT NULL DEFAULT 'Cash';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS amount_paid NUMERIC(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS full_name VARCHAR(120) DEFAULT 'Staff Member';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(30) NOT NULL DEFAULT 'admin';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE services ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'services_name_unique'
+  ) THEN
+    ALTER TABLE services ADD CONSTRAINT services_name_unique UNIQUE (name);
+  END IF;
+END $$;
+
+-- Performance Indexes
+CREATE INDEX IF NOT EXISTS idx_orders_tracking_code ON orders (tracking_code);
+CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);
+CREATE INDEX IF NOT EXISTS idx_orders_deleted_at ON orders (deleted_at);
+CREATE INDEX IF NOT EXISTS idx_order_status_log_order_id ON order_status_log (order_id);
+CREATE INDEX IF NOT EXISTS idx_payments_order_id ON payments (order_id);
+CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses (expense_date);
+CREATE INDEX IF NOT EXISTS idx_inventory_logs_item_id ON inventory_logs (item_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_users_role_verified ON users (role, is_verified);
 
 -- ------------------------------------------------------------------------------
 -- 2. FIVE (5) USER-DEFINED FUNCTIONS (PL/pgSQL)
@@ -256,7 +275,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- ------------------------------------------------------------------------------
--- 3. FIVE (5) STORED PROCEDURES (PL/pgSQL)
+-- 3. SIX (6) STORED PROCEDURES (PL/pgSQL)
 -- ------------------------------------------------------------------------------
 
 -- Procedure 1: Create a complete order transaction with customer upsert & validation
@@ -422,7 +441,9 @@ CREATE OR REPLACE PROCEDURE sp_register_user(
   p_password_hash VARCHAR,
   p_full_name VARCHAR,
   p_role VARCHAR DEFAULT 'staff',
-  p_actor VARCHAR DEFAULT 'admin'
+  p_actor VARCHAR DEFAULT 'admin',
+  p_email VARCHAR DEFAULT NULL,
+  p_is_verified BOOLEAN DEFAULT FALSE
 )
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -432,8 +453,8 @@ BEGIN
     RAISE EXCEPTION 'Username "%" is already taken.', p_username;
   END IF;
 
-  INSERT INTO users (username, password_hash, full_name, role)
-  VALUES (p_username, p_password_hash, p_full_name, p_role)
+  INSERT INTO users (username, password_hash, full_name, email, role, is_verified)
+  VALUES (p_username, p_password_hash, p_full_name, p_email, p_role, p_is_verified)
   RETURNING id INTO v_new_id;
 
   INSERT INTO audit_logs (user_name, action, entity_name, entity_id, new_values, description)
@@ -442,8 +463,8 @@ BEGIN
     'USER_REGISTER',
     'users',
     v_new_id,
-    jsonb_build_object('username', p_username, 'role', p_role, 'full_name', p_full_name),
-    format('New user "%s" registered with role "%s"', p_username, p_role)
+    jsonb_build_object('username', p_username, 'role', p_role, 'full_name', p_full_name, 'is_verified', p_is_verified),
+    format('New user "%s" registered with role "%s" (verified: %s)', p_username, p_role, p_is_verified)
   );
 END;
 $$;
@@ -744,8 +765,8 @@ ORDER BY order_date DESC;
 
 -- Insert default admin user if not exists (password: admin123)
 -- SHA-256 for 'admin123': 240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9
-INSERT INTO users (username, password_hash, full_name, role)
-VALUES ('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Laundry Administrator', 'admin')
+INSERT INTO users (username, password_hash, full_name, email, role, is_verified)
+VALUES ('admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Laundry Administrator', 'admin@dapitanlaundry.local', 'admin', true)
 ON CONFLICT (username) DO NOTHING;
 
 -- Insert default services
